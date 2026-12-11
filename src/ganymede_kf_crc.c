@@ -85,3 +85,29 @@ uint32_t crc_calcGanyKfCrc(const uint16_t * data, size_t length, uint32_t seed) 
     return u32Crc & 0xFFFFFFu;
 }
 
+static uint16_t sub_ccit_calc(uint16_t crc, uint8_t byte) {
+    uint16_t retval = ((crc >> 8) & 0xFFu) | (crc << 8);
+    retval ^= byte;
+    retval ^= (retval >> 4) & 0x000Fu;
+    retval ^= (retval << 8) << 4;
+    retval ^= ((retval & 0xFFu) << 4) << 1;
+    return retval;
+}
+
+uint16_t crc_calcGanyKf2Crc(const uint16_t * data, size_t length) {
+    uint16_t u16Crc = 0xFFFFu;
+
+    for (size_t word_nr = 0u; word_nr < length; word_nr++) {
+        uint16_t word = data[word_nr];
+        u16Crc = sub_ccit_calc(u16Crc, (word >> 8) & 0xFFu);
+        u16Crc = sub_ccit_calc(u16Crc, (word >> 0) & 0xFFu);
+    }
+
+    return u16Crc;
+}
+
+uint32_t crc_calcGanyKf2FlashCrc(const uint16_t * data, size_t length, uint32_t seed) {
+    (void)seed;
+    return (uint32_t)crc_calcGanyKf2Crc(data, length - 2u);
+}
+
