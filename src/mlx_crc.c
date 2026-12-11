@@ -54,18 +54,35 @@ uint8_t crc_calcPageChecksum(const uint16_t * data, size_t length) {
     return ((uint8_t)(u32Checksum & 0xFFu));
 }
 
+static uint16_t sub_ccit_calc(uint16_t crc, uint8_t byte) {
+    uint16_t retval = ((crc >> 8) & 0xFFu) | (crc << 8);
+    retval ^= byte;
+    retval ^= (retval >> 4) & 0x000Fu;
+    retval ^= (retval << 8) << 4;
+    retval ^= ((retval & 0xFFu) << 4) << 1;
+    return retval;
+}
+
 uint16_t crc_calc16bitCrc(const uint8_t * data, size_t length, uint16_t seed) {
     uint16_t u16Crc = seed;
 
     for (size_t word_nr = 0; word_nr < length; word_nr++) {
-        u16Crc = ((u16Crc >> 8) & 0xFFu) | (u16Crc << 8);
-        u16Crc ^= data[word_nr];
-        u16Crc ^= (u16Crc >> 4) & 0x000Fu;
-        u16Crc ^= (u16Crc << 8) << 4;
-        u16Crc ^= ((u16Crc & 0xFFu) << 4) << 1;
+        u16Crc = sub_ccit_calc(u16Crc, data[word_nr]);
     }
 
-    return (u16Crc);
+    return u16Crc;
+}
+
+uint16_t crc_calc16bitCrcCcit(const uint16_t * data, size_t length) {
+    uint16_t u16Crc = 0x1D0Fu;
+
+    for (size_t word_nr = 0; word_nr < length; word_nr++) {
+        uint16_t word = data[word_nr];
+        u16Crc = sub_ccit_calc(u16Crc, (word >> 0) & 0xFFu);
+        u16Crc = sub_ccit_calc(u16Crc, (word >> 8) & 0xFFu);
+    }
+
+    return u16Crc;
 }
 
 uint32_t crc_calc24bitCrc(const uint16_t * data, size_t length, uint32_t seed) {

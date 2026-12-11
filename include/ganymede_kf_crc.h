@@ -42,6 +42,27 @@ extern "C" {
  */
 uint32_t crc_calcGanyKfCrc(const uint16_t * data, size_t length, uint32_t seed);
 
+/** Calculate the Ganymede KF2 CRC
+ *
+ * @param[in]  data  data to calculate the crc for.
+ * @param[in]  length  length of the data.
+ *
+ * @return  the calculated checksum (16-bit).
+ */
+uint16_t crc_calcGanyKf2Crc(const uint16_t * data, size_t length);
+
+/** Calculate the Ganymede KF2 flash CRC
+ *
+ * Wrapper method for crc_calcGanyKf2Crc to fit with flash_crc_func_t
+ *
+ * @param[in]  data  data to calculate the crc for.
+ * @param[in]  length  length of the data.
+ * @param[in]  seed  seed for the calculation (unused).
+ *
+ * @return  the calculated checksum (16-bit).
+ */
+uint32_t crc_calcGanyKf2FlashCrc(const uint16_t * data, size_t length, uint32_t seed);
+
 #ifdef __cplusplus
 }
 #endif

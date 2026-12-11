@@ -37,6 +37,9 @@ extern "C" {
 /** flash memory crc calculation function type */
 typedef uint32_t (*flash_crc_func_t) (const uint16_t * data, size_t length, uint32_t seed);
 
+/** eeprom memory crc calculation function type */
+typedef uint16_t (*eeprom_crc_func_t) (const uint16_t * data, size_t length);
+
 /** Calculate the 8-bit checksum
  *
  * @param[in]  data  data to calculate the checksum for.
@@ -55,6 +58,15 @@ uint8_t crc_calcPageChecksum(const uint16_t * data, size_t length);
  * @return  the calculated crc.
  */
 uint16_t crc_calc16bitCrc(const uint8_t * data, size_t length, uint16_t seed);
+
+/** Calculate the 16-bit crc (CCITT)
+ *
+ * @param[in]  data  data to calculate the crc for.
+ * @param[in]  length  length of the data.
+ *
+ * @return  the calculated crc.
+ */
+uint16_t crc_calc16bitCrcCcit(const uint16_t * data, size_t length);
 
 /** Calculate the 24-bit crc
  *
